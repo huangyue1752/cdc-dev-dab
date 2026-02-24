@@ -1,0 +1,29 @@
+# The main job for cdc_dev_dab.
+resources:
+
+  jobs:
+    cdc_dev_dab_job:
+      name: cdc_dev_dab_job
+
+      schedule:
+        # Run every day at 8:37 AM
+        quartz_cron_expression: '44 37 8 * * ?'
+        timezone_id: Europe/Amsterdam
+
+      email_notifications:
+        on_failure:
+          - huangyue1752@gmail.com
+
+      tasks:
+        - task_key: eventhub_to_bronze
+          existing_cluster_id: "0222-223558-iwg44k4w"
+          notebook_task:
+            notebook_path: ../src/01_eventhub_to_bronze.ipynb
+            base_parameters:
+              eh_namespace: "${var.eh_namespace}"
+              eh_name: "${var.eh_name}"
+              eh_consumer_group: "${var.eh_consumer_group}"
+              secret_scope: "${var.secret_scope}"
+              secret_key: "${var.secret_key}"
+              start_from_earliest: "${var.start_from_earliest}"
+        
